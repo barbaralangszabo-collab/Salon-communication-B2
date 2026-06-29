@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Salon Dialogue Interactive Trainer</title>
+
+<style>
+  :root {
+    --bg-color: #F8F9FA; 
+    --surface-color: #FFFFFF;
+    --primary-accent: #0A0E1A; 
+    --primary-hover: #1A233A;
+    --secondary-accent: #00B4D8; 
+    --panel-tint: #F1FAEE; 
+    --text-main: #0F172A; 
+    --text-muted: #475569;
+    --border-color: #E2E8F0;
+    --correct-color: #10B981; 
+    --incorrect-color: #EF4444; 
+  }
+
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background-color: var(--bg-color);
+    padding: 40px 20px;
+    font-size: 21px; 
+    color: var(--text-main);
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 1650px;
+    margin: 0 auto;
+    background: var(--surface-color);
+    padding: 50px;
+    border-radius: 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.03);
+  }
+
+  .intro-gallery {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 35px;
+  }
+
+  .gallery-card {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #EDF2F7;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+
+  .gallery-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  h1 {
+    font-size: 46px; 
+    color: var(--primary-accent);
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 24px; 
+    margin-bottom: 40px;
+  }
+
+  .topic-menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+    margin-bottom: 40px;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 30px;
+  }
+
+  .topic-btn {
+    background-color: #F1F5F9;
+    border: none;
+    padding: 16px 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--text-main);
+    text-align: left;
+    transition: all 0.2s ease;
+  }
+
+  .topic-btn:hover {
+    background-color: #E2E8F0;
+  }
+
+  .topic-btn.active {
+    background-color: var(--primary-accent);
+    color: white;
+  }
+
+  .section-label {
+    font-size: 26px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--primary-accent);
+    border-left: 5px solid var(--secondary-accent);
+    padding-left: 12px;
+    margin-bottom: 25px;
+    margin-top: 20px;
+  }
+
+  .learning-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    gap: 30px;
+    margin-bottom: 50px;
+  }
+
+  .info-panel {
+    background: #F8FAFC;
+    border: 2px solid var(--border-color);
+    border-radius: 18px;
+    padding: 25px;
+    height: 620px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-body-scroll {
+    overflow-y: auto;
+    flex-grow: 1;
+    padding-right: 5px;
+  }
+
+  .panel-header {
+    font-weight: 800;
+    font-size: 24px;
+    margin-bottom: 15px;
+    color: var(--primary-accent);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+  }
+
+  .keyword-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .keyword-tag {
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .keyword-tag span {
+    color: var(--text-muted);
+    font-weight: 400;
+    font-size: 16px;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .flashcard-container {
+    perspective: 1000px;
+    width: 100%;
+    height: 320px;
+    cursor: pointer;
+    margin-top: 20px;
+  }
+
+  .flashcard {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .flashcard.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    box-sizing: border-box;
+    text-align: center;
+    border: 2px solid var(--border-color);
+  }
+
+  .card-front {
+    background: var(--primary-accent);
+    color: white;
+    font-weight: 700;
+    font-size: 28px;
+    border-bottom: 6px solid var(--secondary-accent);
+  }
+
+  .card-back {
+    background: var(--surface-color);
+    color: var(--text-main);
+    transform: rotateY(180deg);
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .card-controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 15px;
+    gap: 10px;
+  }
+
+  .card-nav-btn {
+    background: #E2E8F0;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 17px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .card-nav-btn:hover { background: #CBD5E1; }
+
+  .game-area {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+  }
+
+  @media (max-width: 1100px) {
+    .learning-grid, .game-area {
+      grid-template-columns: 1fr;
+    }
+    .info-panel { height: 480px; }
+  }
+
+  .pool-box {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .phrase-btn {
+    background: var(--surface-color);
+    border: 2px solid var(--border-color);
+    padding: 18px 24px;
+    border-radius: 14px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 19px;
+    color: var(--text-main);
+    transition: all 0.2s ease;
+    font-weight: 500;
+  }
+
+  .phrase-btn:hover:not(:disabled) {
+    border-color: var(--secondary-accent);
+    background-color: #F8FAFC;
+  }
+
+  .phrase-btn.used {
+    opacity: 0.2;
+    background-color: #E2E8F0;
+    cursor: not-allowed;
+    border-color: transparent;
+  }
+
+  .conversation-box {
+    background: #F8FAFC;
+    border: 2px dashed var(--border-color);
+    border-radius: 18px;
+    padding: 25px;
+    min-height: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .line-item {
+    background: var(--surface-color);
+    border: 2px solid var(--border-color);
+    border-left: 6px solid var(--primary-accent);
+    padding: 16px 20px;
+    border-radius: 10px;
+    font-size: 19px;
+  }
+
+  .role-tag {
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    margin-right: 8px;
+  }
+  .role-h { color: var(--secondary-accent); }
+  .role-c { color: var(--primary-accent); }
+
+  .controls-row {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+  }
+
+  .action-btn {
+    flex: 1;
+    min-width: 160px;
+    padding: 18px 24px;
+    border-radius: 14px;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+  }
+
+  .btn-check { background-color: var(--secondary-accent); color: white; }
+  .btn-check:hover { background-color: #0096B4; }
+  .btn-reveal { background-color: var(--primary-accent); color: white; }
+  .btn-reveal:hover { background-color: var(--primary-hover); }
+  .btn-reset { background-color: transparent; border: 2px solid var(--border-color); color: var(--text-muted); }
+  .btn-reset:hover { border-color: var(--text-main); color: var(--text-main); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="intro-gallery">
+    <div class="gallery-card"><img src="consultation.png" alt="Consultation Step"></div>
+    <div class="gallery-card"><img src="washing-hair.png" alt="Washing Hair Step"></div>
+    <div class="gallery-card"><img src="hairdresser.png" alt="Haircutting Step"></div>
+    <div class="gallery-card"><img src="hairstyle.png" alt="Finishing Style Step"></div>
+  </div>
+
+  <h1>Salon Communication Mastery</h1>
+  <p class="subtitle">An advanced professional workspace featuring 15 key technical terms and comprehensive dialogues per module.</p>
+
+  <div class="section-label">Step 1: Choose a Training Scenario</div>
+  <div class="topic-menu" id="topicMenu"></div>
+
+  <div class="section-label">Step 2: Scenario Analysis &amp; Vocabulary Study</div>
+  <div class="learning-grid">
+    <div class="info-panel">
+      <div class="panel-header">🔑 15 Key Terms</div>
+      <div class="panel-body-scroll">
+        <div class="keyword-list" id="keywordBox"></div>
+      </div>
+    </div>
+
+    <div class="info-panel">
+      <div class="panel-header">📖 Sample Conversation</div>
+      <div class="panel-body-scroll" id="sampleConvBox" style="font-size: 18px; line-height: 1.5;"></div>
+    </div>
+
+    <div class="info-panel">
+      <div class="panel-header">🎴 Active Recall Flashcards</div>
+      <div class="flashcard-container" onclick="toggleCard()">
+        <div class="flashcard" id="cardElement">
+          <div class="card-face card-front" id="cardFrontText">Word</div>
+          <div class="card-face card-back" id="cardBackText">Definition</div>
+        </div>
+      </div>
+      <div class="card-controls">
+        <button class="card-nav-btn" onclick="prevCard(event)">◀ Prev</button>
+        <span id="cardTracker" style="font-size:17px; font-weight:bold; align-self:center; color:var(--text-muted);">1 / 15</span>
+        <button class="card-nav-btn" onclick="nextCard(event)">Next ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Step 3: Interactive Dialogue Reordering Game</div>
+  <div class="game-area">
+    <div>
+      <div class="panel-header">🔄 Shuffled Sentences</div>
+      <div class="pool-box" id="phrasePool"></div>
+    </div>
+
+    <div>
+      <div class="panel-header">📋 Your Ordered Dialogue</div>
+      <div class="conversation-box" id="conversationBox"></div>
+      
+      <div class="controls-row">
+        <button class="action-btn btn-check" onclick="checkConversation()">Verify Layout</button>
+        <button class="action-btn btn-reveal" onclick="showCorrectOrder()">Show Key</button>
+        <button class="action-btn btn-reset" onclick="resetConversation()">Clear Options</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const topics = {
+  "1. Design Consultation": {
+    dialogue: [
+      "Hairdresser: Welcome! What are we looking to do with your lengths today?",
+      "Client: I think I want a fresh switch-up, maybe a modern bob with some motion.",
+      "Hairdresser: That would look beautiful on you! Do you have any reference images?",
+      "Client: Yes, I saved a couple of clean stylist photos right here on my phone.",
+      "Hairdresser: Perfect, let's look over your unique face shape and hair texture first.",
+      "Client: Great idea, I want to evaluate the full profile silhouette before we start cutting.",
+      "Hairdresser: I agree completely; matching your facial structure ensures a flawless consultation.",
+      "Client: Fantastic, let's proceed with this plan then!"
+    ],
+    keywords: [
+      {word: "Lengths", def: "The overall extended long sections of a person's hair strand structure."},
+      {word: "Switch-up", def: "A complete, noticeable stylistic change from a current look."},
+      {word: "Reference images", def: "Visual photographs or media prints used to describe design goals."},
+      {word: "Modern bob", def: "A contemporary short-to-medium haircut cut cleanly near the jawline."},
+      {word: "Motion", def: "The active visual sweep or fluid bounce built into layers."},
+      {word: "Stylist photos", def: "Professional images showcasing technical hair executions."},
+      {word: "Consultation", def: "The preliminary conversation to evaluate client desires and hair history."},
+      {word: "Texture", def: "The feel, appearance, or surface composition of hair strands."},
+      {word: "Face shape", def: "The anatomical outline of the face used to balance hair proportions."},
+      {word: "Profile", def: "The side view silhouette of a completed haircut layout."},
+      {word: "Silhouette", def: "The perimeter boundary geometry created by a style."},
+      {word: "Structure", def: "The layout lines balancing the client's bone contours."},
+      {word: "Facial structure", def: "The arrangement of features determining how lengths should hang."},
+      {word: "Flawless", def: "Free of technical errors or conceptual misalignments."},
+      {word: "Plan", def: "The agreed operational path to achieve the final design choice."}
+    ]
+  },
+  "2. Shampoo & Basin Care": {
+    dialogue: [
+      "Hairdresser: Go ahead and lean back into the basin. Is that water temperature okay?",
+      "Client: It feels just right, thank you. This system is very relaxing.",
+      "Hairdresser: Excellent. I'm going to follow up by applying a deep moisturising treatment now.",
+      "Client: Perfect, my scalp has been feeling a little dry and tense during this season.",
+      "Hairdresser: I will apply a bit of dynamic finger pressure during the rinse to help it lather.",
+      "Client: That is wonderful; a restorative cleanse helps hydrate my roots perfectly.",
+      "Hairdresser: I will also make sure the conditioner is completely cleared before we wrap up.",
+      "Client: Thank you, leaving any leftover soap makes my fine strands feel heavy."
+    ],
+    keywords: [
+      {word: "Basin", def: "The specialised ergonomic sink bowl unit built for washing hair."},
+      {word: "Moisturising treatment", def: "Deep conditioning systems formulated to re-inject strand hydration."},
+      {word: "Scalp", def: "The skin field covering the head container where hair roots anchor."},
+      {word: "Temperature", def: "The specific thermal measurement of water comfort during washes."},
+      {word: "Conditioner", def: "A post-shampoo formulation designed to seal cuticle layers smoothly."},
+      {word: "Lather", def: "The rich white foam produced by agitating shampoo into wet hair."},
+      {word: "Rinse", def: "The complete removal of chemical soaps using continuous running water."},
+      {word: "Pressure", def: "The physical force exerted by water streams or finger massage tracks."},
+      {word: "Restorative", def: "Products engineered to mend or repair internal structural fibres."},
+      {word: "Hydrate", def: "The action of restoring essential water metrics inside dry cuticles."},
+      {word: "Fine strands", def: "Hair fibres featuring a narrow structural diameter."},
+      {word: "Leftover soap", def: "Traces of un-rinsed cleansing fluid remaining on the hair."},
+      {word: "Hydration", def: "Moisture saturation stored inside the inner cortex layer."},
+      {word: "Cleanse", def: "An effective purging of natural oils and ambient environmental dust."},
+      {word: "Roots", def: "The emergence zone where living fibre extensions exit the skin surface."}
+    ]
+  },
+  "3. Weight Removal Cut": {
+    dialogue: [
+      "Hairdresser: Your hair has incredible thickness. Should we remove some of the interior weight?",
+      "Client: Yes please, it takes ages to dry at home and feels incredibly heavy on hot afternoons.",
+      "Hairdresser: I'll utilise a vertical point-cutting pattern to drop bulk without losing overall length.",
+      "Client: Thank you, reducing that mass will make it feel much lighter.",
+      "Hairdresser: I am going to execute careful sectioning and use thinning shears on the densest parts.",
+      "Client: Perfect, managing that overall density will make daily styling much more efficient.",
+      "Hairdresser: It will also create a more aerated movement throughout your layered shape.",
+      "Client: That is exactly what I need to survive the humid summer months!"
+    ],
+    keywords: [
+      {word: "Bulk", def: "Excessive mass density present within thick segments of hair loops."},
+      {word: "Point-cutting", def: "A method cutting vertically into tips to remove density without blunt lines."},
+      {word: "Takes ages", def: "A conversational phrase denoting an overly extended time process."},
+      {word: "Thickness", def: "The relative volume or structural density of overall hair profiles."},
+      {word: "Weight removal", def: "The thinning process designed to make heavy crowns feel airy."},
+      {word: "Thinning shears", def: "Scissors containing notched teeth used to discard partial density sections."},
+      {word: "Mass", def: "The sensory weight footprint of thick hair segments hanging down."},
+      {word: "Density", def: "The number of individual active strands per square inch of skin surface."},
+      {word: "Interior layers", def: "Cuts engineered deep beneath the top umbrella strands to control volume."},
+      {word: "Sectioning", def: "Dividing hair tracks into clean operational areas using clips."},
+      {word: "Aerated", def: "Creating space between strands so wind can move through fluently."},
+      {word: "Shape", def: "The outer structural design geometry formed by the completed haircut."},
+      {word: "Humid", def: "Moisture-laden atmospheric air that swells open un-thinned strand zones."},
+      {word: "Efficient", def: "Saving significant labour and tool processing time during styling routines."},
+      {word: "Densest parts", def: "The heavy clusters of hair usually concentrated around the lower skull occipital."}
+    ]
+  },
+  "4. Layered Texturising": {
+    dialogue: [
+      "Hairdresser: How does this front frame feel before I begin working into the back area?",
+      "Client: The height is lovely, but could we soften up the edges a bit more?",
+      "Hairdresser: Definitely. Let's slice-cut some internal texturising to bring out the dynamic movement.",
+      "Client: That sounds perfect, I really dislike hard, visible blunt lines in my hair.",
+      "Hairdresser: Don't worry, we'll design a nice graduation that smoothly blends everything together.",
+      "Client: Wonderful, it looks so beautifully feathered and tapered around my shoulders now!",
+      "Hairdresser: Yes, removing those corners gives it an effortless, modern structure.",
+      "Client: I love it, the separation is exactly what I wanted."
+    ],
+    keywords: [
+      {word: "Front frame", def: "Strands trimmed specifically to trace and accent individual facial parameters."},
+      {word: "Soften up edges", def: "Erasing blunt weight perimeters to make tips look wispy or feathered."},
+      {word: "Slice-cut", def: "Sliding open shear blades smoothly through lengths to alter internal spacing."},
+      {word: "Movement", def: "The natural dynamic sway hair demonstrates when motion is introduced."},
+      {word: "Graduation", def: "A progressive build-up of weight lines transitioning from short to long tracks."},
+      {word: "Blunt lines", def: "Hard, visible geometric boundaries inside hair edges showing direct chops."},
+      {word: "Feathered", def: "An ultra-soft edge texture resembling the delicate structure of wings."},
+      {word: "Texturising", def: "Sculpting hair segments to alter internal density metrics and separation."},
+      {word: "Tapered", def: "Gradually narrowing down to a finer endpoint toward the perimeter lines."},
+      {word: "Blends", def: "Seamless spatial adjustments where distinct length cuts become imperceptible."},
+      {word: "Separation", def: "Individual ribbon effects where cut hair segments separate beautifully."},
+      {word: "Effortless", def: "A natural look that falls directly into place without rigorous styling."},
+      {word: "Corners", def: "Heavy geometric intersections of hair weight that cause styles to look boxy."},
+      {word: "Height", def: "The vertical elevation and volume profile achieved at the crown area."},
+      {word: "Perimeter lines", def: "The ultimate edge tracks tracking the lowest tier limit of the design."}
+    ]
+  },
+  "5. Highlighting Formulation": {
+    dialogue: [
+      "Hairdresser: Are we going for a high-contrast foil look or a soft balayage glow today?",
+      "Client: I prefer a natural sun-kissed layout that grows out smoothly without harsh lines.",
+      "Hairdresser: Perfect. A freehand balayage brush application will give you that soft transition.",
+      "Client: That is exactly what I want; it creates much more multi-toned dimension.",
+      "Hairdresser: Yes, isolating with delicate foils can create a brighter look, but freehand looks more fluid.",
+      "Client: Let's do the freehand method to get those warm, shimmering lighter tones.",
+      "Hairdresser: I will customise the chemical formula to ensure a brilliant, healthy reflection.",
+      "Client: Excellent, keeping my hair looking glossy is my biggest priority."
+    ],
+    keywords: [
+      {word: "High-contrast", def: "Bold, stark colour differences placed directly adjacent to deep bases."},
+      {word: "Balayage", def: "A hand-painted method producing seamless vertical colour sweeps."},
+      {word: "Harsh lines", def: "Abrupt horizontal colour boundaries caused by growth or bad foils."},
+      {word: "Sun-kissed", def: "Subtle coloration imitating natural brightening effects from outdoor elements."},
+      {word: "Foils", def: "Aluminium sheets utilised to isolate specific strands for lighter pigment lifts."},
+      {word: "Transition", def: "The soft visual blend point connecting dark roots to lighter mid-shafts."},
+      {word: "Freehand", def: "Applying lightener products manually using brushes without foil sheets."},
+      {word: "Lighter tones", def: "Pigment lifts positioned to introduce reflectivity and dimensional lift."},
+      {word: "Dimension", def: "The mixture of varying light and dark colour bands in a single area."},
+      {word: "Glow", def: "A healthy sheen appearance emitted by well-toned, illuminated locks."},
+      {word: "Multi-toned", def: "Blending multiple individual colour values seamlessly into a unified layout."},
+      {word: "Reflection", def: "The active glare bounce tracking off treated cuticle surfaces."},
+      {word: "Formula", def: "The precise mathematical ratio of cream colour and oxidising developer."},
+      {word: "Glossy", def: "A mirror-smooth exterior finish demonstrating supreme structural conditioning."},
+      {word: "Isolating", def: "Separating colour strands cleanly to prevent bleed marks on darker fields."}
+    ]
+  },
+  "6. Fringe Adjustments": {
+    dialogue: [
+      "Hairdresser: Are we cutting down a blunt fringe or standard framing curtain bangs?",
+      "Client: Curtain bangs seem much easier to handle. Are they simple to style at home?",
+      "Hairdresser: Very straightforward! Just a quick round brush blow-dry is all it takes to set them.",
+      "Client: I want them to sweep out naturally along my forehead line.",
+      "Hairdresser: Excellent. Just keep in mind that bangs require a regular maintenance schedule.",
+      "Client: That's fine, I can come back to the salon before my normal growth cycle gets too long.",
+      "Hairdresser: Perfect, let's start trimming them conservatively so they aren't too short.",
+      "Client: Good thinking, we can always take more off if needed!"
+    ],
+    keywords: [
+      {word: "Blunt fringe", def: "Bangs sliced strictly horizontal across the facial forehead plain."},
+      {word: "Curtain bangs", def: "Bangs divided down a middle alignment that sweep outward around the eyes."},
+      {word: "Round brush", def: "A cylinder hairbrush configuration engineered to generate body and curves."},
+      {word: "Bangs", def: "Strands trimmed directly in front to sit across the facial field."},
+      {word: "Forehead line", def: "The physical placement marker locating where fringes or bangs rest."},
+      {word: "Maintenance", def: "The frequent trim visits needed to preserve specific style dimensions."},
+      {word: "Blow-dry", def: "Using heated air streams alongside tools to set hair geometry."},
+      {word: "Sweep out", def: "A movement direction pattern angling hair outward away from eye centres."},
+      {word: "Face-framing", def: "Trimming perimeter lines to outline facial dimensions beautifully."},
+      {word: "Growth cycle", def: "The predictable timeline showing how fast hair grows past its original style parameters."},
+      {word: "Conservatively", def: "Trimming minimal amounts of length to protect against over-cutting errors."},
+      {word: "Trimming", def: "Executing short, precise maintenance adaptations across hair tips."},
+      {word: "Short", def: "Elevating length targets significantly higher than reference limits."},
+      {word: "Alignment", def: "The directional orientation of strands relative to facial balancing points."},
+      {word: "Straightforward", def: "An easy-to-replicate styling task requiring minimal advanced coordination."}
+    ]
+  },
+  "7. Grey Root Touch-up": {
+    dialogue: [
+      "Hairdresser: Are we touching up your root regrowth with our standard base shade today?",
+      "Client: Yes please, those persistent silver lines on my parting are showing up clearly.",
+      "Hairdresser: Got it. I'll get that custom formula mixed with the proper chemical developer.",
+      "Client: Excellent, thank you for carefully tracking my exact client profile colour notes.",
+      "Hairdresser: We will ensure complete saturation with the application brush and let it process.",
+      "Client: Sounds good, I know proper processing time is essential for solid grey coverage.",
+      "Hairdresser: While it sets, would you like a complimentary coffee or tea?",
+      "Client: Oh, a warm cup of tea would be absolutely wonderful, thank you!"
+    ],
+    keywords: [
+      {word: "Root regrowth", def: "Untreated raw hair emerging from the scalp showing original textures."},
+      {word: "Parting", def: "The operational line division splitting locks left or right on the crown."},
+      {word: "Custom formula", def: "Personalised exact mathematical fluid ratios of colour and developers."},
+      {word: "Touch-up", def: "The maintenance process restricted exclusively to newly grown hair portions."},
+      {word: "Silver lines", def: "A polite descriptive reference denoting white or grey root hairs."},
+      {word: "Base shade", def: "The uniform primary dominant canvas colour of a client's hair matrix."},
+      {word: "Developer", def: "The oxidising chemical activator mixed into colours to open strand layers."},
+      {word: "Processing time", def: "The exact rest window required for dye mixtures to lock inside strands."},
+      {word: "Application brush", def: "A specialised flat bristle brush used to deposit colours cleanly onto roots."},
+      {word: "Saturation", def: "Ensuring every single target root is entirely smothered in product for perfect results."},
+      {word: "Grey coverage", def: "The capability of an alkaline tint formula to mask translucent white fibres entirely."},
+      {word: "Client profile", def: "The historical database log sheet holding past formula values for a regular patron."},
+      {word: "Sets", def: "The active timeframe when chemical actions are allowed to sit resting on hair structure."},
+      {word: "Complimentary", def: "An additional hospitality benefit provided to customers without extra costs."},
+      {word: "Tracking", def: "Precisely observing and documenting physical performance shifts over repeat visits."}
+    ]
+  },
+  "8. Splitting Ends Solution": {
+    dialogue: [
+      "Hairdresser: Your overall perimeter looks solid, but your ends show some split weathering.",
+      "Client: I'm desperately trying to retain length, so please don't take off too much.",
+      "Hairdresser: Don't worry. I'll execute a precision dusting cut to isolate the frayed ends.",
+      "Client: That is such a relief, I want to preserve as many healthy fibres as possible.",
+      "Hairdresser: Regular damage control trims are the best way to prevent splits from travelling upward.",
+      "Client: You're right, I'll make sure to schedule a shorter trim interval next time.",
+      "Hairdresser: Just taking off a fraction of an inch will completely revitalise the bounce.",
+      "Client: Perfect, let's clean up those compromised tips right away."
+    ],
+    keywords: [
+      {word: "Perimeter", def: "The structural bottom baseline path framing an overall haircut style."},
+      {word: "Retain length", def: "Preserving current long hair extension thresholds without aggressive crops."},
+      {word: "Dusting cut", def: "An ultra-fine surface trim targeted at micro frayed tip fractions."},
+      {word: "Split ends", def: "Hair tips that have fractured into separate threads due to wear and dryness."},
+      {word: "Weathering", def: "The natural breakdown of protective exterior cuticles from heat and styling."},
+      {word: "Frayed", def: "A worn, unraveled look observed across compromised or damaged ends."},
+      {word: "Inches", def: "The unit of measure denoting how much length gets altered during a cut."},
+      {word: "Healthy fibres", def: "Strand regions possessing strong structural integrity and intact surfaces."},
+      {word: "Damage control", def: "Isolating and cutting away weak links before fractures travel upward."},
+      {word: "Trim interval", def: "The ideal schedule window (6-8 weeks) recommended to manage split tips."},
+      {word: "Revitalise", def: "Re-introducing springy resilience to depleted, sagging hair shapes."},
+      {word: "Fraction", def: "An exceptionally small structural distance or length segment."},
+      {word: "Compromised tips", def: "Hair strand endpoints showing severe structural deterioration patterns."},
+      {word: "Bounce", def: "The elastic responsive jump back displayed by un-weighted healthy lengths."},
+      {word: "Cuticles", def: "The overlapping scale armor protecting the delicate internal cortex cores."}
+    ]
+  },
+  "9. Post-Styling Check": {
+    dialogue: [
+      "Hairdresser: Here is the hand mirror so you can check out the full back layout.",
+      "Client: Oh wow, the multi-toned dimensions look incredible! The dynamic movement is amazing.",
+      "Hairdresser: I added a drop of lightweight fluid serum to give it a beautiful sheen finish.",
+      "Client: It looks stunning, and it will definitely protect against humidity frizz throughout the day.",
+      "Hairdresser: Let's do a quick mirror check from every angle to ensure perfect structural balance.",
+      "Client: Everything is beautifully symmetrical; I am absolutely thrilled with the outcome!",
+      "Hairdresser: I am so glad you love it. Your texture finish looks exceptionally gorgeous.",
+      "Client: Thank you so much for your expert care, I'm all set to go!"
+    ],
+    keywords: [
+      {word: "Hand mirror", def: "A portable reflective glass tool used to present rear styling outcomes."},
+      {word: "Fluid serum", def: "A lightweight fluid base application used to smooth out microscopic surface layers."},
+      {word: "Humidity frizz", def: "Fibers popping outward randomly after encountering water molecules in the atmosphere."},
+      {word: "Lightweight", def: "Formulations engineered to absorb instantly without dragging hair volume down."},
+      {word: "Outcome", def: "The final, real-world aesthetic manifestation of the salon service."},
+      {word: "Sheen", def: "The bright mirror-like surface reflection of light bouncing off pristine cuticles."},
+      {word: "Back layout", def: "The rear view design flow tracking down toward the shoulder area."},
+      {word: "Texture finish", def: "The specific final look (matte, wet, or satin) of a completed style."},
+      {word: "Inspect", def: "Checking closely in mirrors to confirm everything matches expectations."},
+      {word: "Balance", def: "Symmetry equivalence matching the exact structural heights of left and right styles."},
+      {word: "Reflection", def: "The active mirror display presenting real-time haircut views to clients."},
+      {word: "Thrilled", def: "A state of high energetic satisfaction regarding design outcomes."},
+      {word: "Gorgeous", def: "Displaying exceptional visual harmony and premium aesthetic allure."},
+      {word: "Set to go", def: "A service conclusion phrase meaning all steps and transactions are completed."}
+    ]
+  },
+  "10. Product Recommendations": {
+    dialogue: [
+      "Hairdresser: What shampoo routine are you using at home to lock in this beautiful tone?",
+      "Client: Honestly, whatever shampoo happens to be on sale at the local grocery store.",
+      "Hairdresser: Oh no! Standard retail bottles contain heavy sulphates that cause major tone fading.",
+      "Client: Ah, I see. Could you suggest a professional colour-safe alternative instead?",
+      "Hairdresser: Absolutely. We have a gentle clarifying option that protects your vibrant pigments.",
+      "Client: That sounds great. It's definitely smart to invest in keeping my hair's pH balance healthy.",
+      "Hairdresser: It will preserve your appointment investment and stop the colour from draining away.",
+      "Client: Perfect, I will switch to this professional care system immediately."
+    ],
+    keywords: [
+      {word: "Shampoo routine", def: "The recurring cleansing protocol deployed inside home shower settings."},
+      {word: "Retail bottles", def: "Mass-manufactured supermarket care items created without specialized active ingredients."},
+      {word: "Tone fading", def: "The gradual loss of rich hair pigments over time due to wash cycles and sun exposure."},
+      {word: "Pigments", def: "The microscopic colored molecules deposited into hair shafts by color services."},
+      {word: "Clarifying", def: "Deep-cleansing agents used occasionally to purge heavy mineral deposits."},
+      {word: "pH balance", def: "The specific acidity scale designed to keep hair cuticles locked shut naturally."},
+      {word: "Invest", def: "Choosing premium professional products to preserve expensive salon work."},
+      {word: "Preserve", def: "Extending the lifespan and raw color depth of salon color applications."},
+      {word: "Alternative", def: "An alternate product route selected to bypass damaging lower-grade chemicals."},
+      {word: "Vibrant", def: "Exhibiting brilliant color depth and highly intense tonal saturations."},
+      {word: "System", def: "A matched sequence of shampoos and conditioners engineered to run together smoothly."},
+      {word: "Grocery store", def: "An unspecialized commercial supermarket missing salon-tier beauty consulting services."}
+    ]
+  },
+  "11. Special Event Updo": {
+    dialogue: [
+      "Hairdresser: Tell me about the outfit neckline you have planned for the evening gala.",
+      "Client: It features an elegant high neck, so I think an updo structure fits best.",
+      "Hairdresser: Agreed. A clean crown bun will highlight your profile silhouette wonderfully.",
+      "Client: Perfect. Let's make sure we anchor it securely with plenty of bobby pins.",
+      "Hairdresser: I will do a little gentle backcomb teasing to add structural support volume.",
+      "Client: Excellent. Finish it with a firm-hold spray so it completely stays in place all night.",
+      "Hairdresser: We want to ensure it survives the dancing and movement smoothly.",
+      "Client: Absolutely, I want to enjoy myself without worrying about loose strands falling out."
+    ],
+    keywords: [
+      {word: "Neckline", def: "The upper edge of a garment framing the throat and shoulder region."},
+      {word: "Updo", def: "An intricate hair architecture layout lifting all length clusters away from necks."},
+      {word: "Crown bun", def: "A dense circular coil elevation pinned at the upper rear skull."},
+      {word: "Bobby pins", def: "Wavy metal clasps designed to lock hair sections in place invisibly."},
+      {word: "Firm-hold spray", def: "An aerosol fast-drying mist that sets updo layouts against wind and movement."},
+      {word: "Anchor", def: "The core secure foundation point where pins crossover to hold heavy hair weight."},
+      {word: "Teasing", def: "Combing hair backward toward the skin line to construct internal support volume."},
+      {word: "Backcomb", def: "Another word for teasing locks to generate density cushioning beneath sleek top coats."},
+      {word: "Volume", def: "The three-dimensional size and airy fullness expressed within a finished look."},
+      {word: "Securely", def: "Firmly locked down against gravity shifts and high physical activity impacts."},
+      {word: "Strands", def: "Individual filamentous hair line pieces making up the total composite head layout."},
+      {word: "Survives", def: "Withstanding adverse external forces like humidity, dancing, and clothing chafing blocks."},
+      {word: "Elegant", def: "Displaying a refined, sophisticated architectural look that conveys premium style taste."}
+    ]
+  },
+  "12. Keratin Care Briefing": {
+    dialogue: [
+      "Hairdresser: This protective keratin service will lock down frizz completely for months.",
+      "Client: Are there any absolute post-treatment restrictions I need to watch out for?",
+      "Hairdresser: Avoid getting it damp or pulling it back with elastic hair bands for 48 hours.",
+      "Client: Understood. I will leave it down and flowing to prevent any permanent creases.",
+      "Hairdresser: Exactly. We used a flat iron to seal the protein into your hair's internal porosity.",
+      "Client: To ensure maximum longevity, I will buy a shampoo completely free of sodium chloride.",
+      "Hairdresser: Perfect, tracking those simple rules ensures a silky finish that lasts.",
+      "Client: Thanks for the thorough briefing, I'm excited to enjoy manageable morning styling!"
+    ],
+    keywords: [
+      {word: "Keratin service", def: "A deep smoothing semi-permanent protein smoothing treatment sealing open porosities."},
+      {word: "Frizz", def: "Erratic, unruly fiber textures breaking away from smooth unified flow paths."},
+      {word: "Restrictions", def: "Critical behavioral boundaries preventing premature chemical breakdown."},
+      {word: "Damp", def: "Slightly wet environmental states that activate swelling inside unsealed bonds."},
+      {word: "Elastic bands", def: "Tight rubber or cloth rings that can leave crimp dents in treated locks."},
+      {word: "Permanent creases", def: "Ugly, irreversible angular bends baked into recovering cuticles."},
+      {word: "Flat iron", def: "A high-heat double plate clamping iron used to bake protein seals flat inside fiber tubes."},
+      {word: "Flowing", def: "Allowing hair to hang loose and vertically straight without pins or bends."},
+      {word: "Longevity", def: "The relative lifespan (typically 3-5 months) a chemical salon treatment remains functional."},
+      {word: "Sodium chloride", def: "A common salt found in daily cosmetics that dissolves keratin protective coats instantly."},
+      {word: "Silky finish", def: "An ultra-smooth texture resembling organic silk fabrics to the touch."},
+      {word: "Briefing", def: "A comprehensive instructional explanation delivered to prepare clients for maintenance tasks."},
+      {word: "Manageable", def: "Extremely simple to control, comb, and manipulate without encountering complex tangles."},
+      {word: "Creases", def: "Deep, unwanted indentations stamped into hair fibers by tight accessory items."},
+      {word: "Protein", def: "The structural fibrous material blocks rebuilding core integrity matrix strings."}
+    ]
+  },
+  "13. Fixing Bad Geometry": {
+    dialogue: [
+      "Hairdresser: What specific features of your previous haircut are making you unhappy?",
+      "Client: The left balance looks completely disconnected from the back gradient.",
+      "Hairdresser: I can clean up that uneven weight track by implementing vertical point-cutting.",
+      "Client: Oh wow, that softens the harsh asymmetry instantly and makes it look uniform.",
+      "Hairdresser: Yes, we just needed to blend out that awful, heavy chunky step.",
+      "Client: Thank you so much, this correction looks infinitely better than before!",
+      "Hairdresser: It balances your features beautifully now and frames your jawline cleanly.",
+      "Client: I am so incredibly relieved I found a professional who can fix technical mistakes!"
+    ],
+    keywords: [
+      {word: "Disconnected", def: "Two adjacent layout steps completely failing to fuse along a shared transition line."},
+      {word: "Gradient", def: "A seamless progressive change where shorter lengths transform steadily into longer ones."},
+      {word: "Weight track", def: "A dense horizontal line block where hair clumps together too heavily."},
+      {word: "Point-cutting", def: "Slender scissoring maneuvers targeting bulk elimination."},
+      {word: "Asymmetry", def: "Lack of proportionate balance between opposing visual field modules."},
+      {word: "Uniform", def: "Presenting a continuous, predictable geometric slope everywhere."},
+      {word: "Blend out", def: "Erasing obvious chop markers by introducing vertical slice cutting techniques."},
+      {word: "Chunky step", def: "A visible shelf error where an amateur stylist failed to layer long zones properly."},
+      {word: "Correction", def: "A precision haircut designed to re-balance bad geometry from previous salon failures."},
+      {word: "Jawline", def: "The anatomical profile boundary marking the lower border of the face container."},
+      {word: "Relieved", def: "A positive psychological release following the successful elimination of styling errors."},
+      {word: "Uneven", def: "Lacking uniform height parameters across parallel structural lines."},
+      {word: "Features", def: "The distinct facial anchors (eyes, cheekbones, chin) used to scale hair length selections."},
+      {word: "Implementing", def: "Actively deploying a specific technical cutting layout maneuver during service paths."}
+    ]
+  },
+  "14. Scalp Clarifying Session": {
+    dialogue: [
+      "Hairdresser: I notice a tiny bit of chemical product buildup along your crown area today.",
+      "Client: Yes, I must admit I use a lot of heavy dry shampoo during the busy work week.",
+      "Hairdresser: I highly recommend adding a therapeutic clarifying scrub to your rinse today.",
+      "Client: That sounds perfect; removing that nasty residue will really restore scalp circulation.",
+      "Hairdresser: Absolutely, it's vital to exfoliate the surface so your hair follicles aren't clogged.",
+      "Client: Let's do it! My scalp feels incredibly refreshed and clean already.",
+      "Hairdresser: This deep purification provides an ideal foundation for healthy strands to develop.",
+      "Client: I should definitely add this treatment to my monthly salon calendar."
+    ],
+    keywords: [
+      {word: "Product buildup", def: "Layered chemical crusts left over by hairsprays, styling clays, or dry starches."},
+      {word: "Crown area", def: "The top rear circular plane of the head containing natural growth direction centers."},
+      {word: "Clarifying scrub", def: "An intense exfoliating formula configured to lift scale crusts from skin zones."},
+      {word: "Circulation", def: "Vital blood flow pathways responsible for feeding living matrix clusters."},
+      {word: "Residue", def: "The sticky chemical trace left behind after styling products evaporate away."},
+      {word: "Clogged", def: "A blocked pathway condition that can cause follicle irritation or poor growth curves."},
+      {word: "Purification", def: "A specialized deep decontamination sequence focused on restoring natural tissue values."},
+      {word: "Foundation", def: "The crucial underlying skin environment required to sprout durable strands."},
+      {word: "Calendar", def: "The organized schedule framework tracking future service visits and upkeep loops."},
+      {word: "Therapeutic", def: "Providing health-restoring physical improvements beyond mere superficial beauty changes."},
+      {word: "Sprout", def: "The initialization step when a brand new hair strand exits the follicle rim."}
+    ]
+  },
+  "15. Vivid Fashion Changes": {
+    dialogue: [
+      "Hairdresser: To pull off this intense vivid colour, we need to bring your base to platinum.",
+      "Client: Will that aggressive chemical lifting step completely destroy my strand structure?",
+      "Hairdresser: We will mix a premium bond protector directly into the lightener mix to safeguard it.",
+      "Client: That makes me feel much safer; bleach processing usually causes a massive porosity spike.",
+      "Hairdresser: Yes, but this system shields the core while prepping it for the semi-permanent dye application.",
+      "Client: Brilliant. Let's get started on this dramatic bleaching transformation!",
+      "Hairdresser: It will require careful, cool-water washes at home to preserve its vibrant saturation.",
+      "Client: I am completely committed to doing whatever it takes to protect this gorgeous look!"
+    ],
+    keywords: [
+      {word: "Lifting step", def: "The chemical process of utilizing de-colorizers to peel out natural melanin pigments."},
+      {word: "Bond protector", def: "Advanced liquid chemical shields added to color bowls to defend structural bridges."},
+      {word: "Base to platinum", def: "Forcing dark structural tones up to a nearly transparent paper-white level."},
+      {word: "Vivid colour", def: "Ultra-bright, highly saturated fantasy tones outside natural human color palettes."},
+      {word: "Strand structure", def: "The structural integrity core containing keratin links that keep hair from snapping."},
+      {word: "Lightener mix", def: "The custom combination of bleach powder particles and oxidation liquids."},
+      {word: "Safeguard", def: "Using proactive steps or specific product steps to minimize damage risk benchmarks."},
+      {word: "Porosity spike", def: "An immediate inflation of structural hair holes following intense chemical processing matches."},
+      {word: "Semi-permanent", def: "Staining color liquids that coat exterior strands without digging inside permanent core tracks."},
+      {word: "Bleaching", def: "An alternate industry reference term describing the active oxidation lifting process."},
+      {word: "Core", def: "The inner structural center supporting a fiber's tensile weight load metrics."},
+      {word: "Committed", def: "Expressing dedicated alignment to rigorous post-service upkeep assignments."},
+      {word: "Transformation", def: "A complete, breathtaking aesthetic visual overhaul from a previous baseline state."},
+      {word: "Saturation", def: "The maximum concentration index of pure pigment loaded inside target cells."},
+      {word: "Shields", def: "Defensive barriers blockading destructive chemical compounds away from healthy fiber components."}
+    ]
+  }
+}; 
+
+let selectedButton = null; 
+let conversationIndices = []; 
+let workingPool = []; 
+let currentCardIndex = 0; 
+let currentKeywords = []; 
+
+function buildMenu() { 
+  const menu = document.getElementById("topicMenu"); 
+  menu.innerHTML = ""; 
+  Object.keys(topics).forEach((title, idx) => { 
+    const btn = document.createElement("button");
+    btn.className = "topic-btn"; 
+    btn.textContent = title; 
+    if(idx === 0) { 
+      btn.classList.add("active"); 
+      selectedButton = btn;
+    } 
+    btn.onclick = (e) => handleTopicSwitch(e.target, title); 
+    menu.appendChild(btn); 
+  }); 
+} 
+
+function handleTopicSwitch(targetBtn, title) { 
+  if(selectedButton) selectedButton.classList.remove("active"); 
+  targetBtn.classList.add("active"); 
+  selectedButton = targetBtn;
+  loadTopic(title); 
+} 
+
+function loadTopic(title) { 
+  const data = topics[title]; 
+  workingPool = data.dialogue.map((text, index) => ({ text, originalIndex: index }));
+  for (let i = workingPool.length - 1; i > 0; i--) { 
+    const j = Math.floor(Math.random() * (i + 1));
+    [workingPool[i], workingPool[j]] = [workingPool[j], workingPool[i]]; 
+  } 
+  currentKeywords = data.keywords; 
+  currentCardIndex = 0; 
+  renderKeywordsAndSample(data); 
+  updateFlashcard(); 
+  resetConversation();
+} 
+
+function renderKeywordsAndSample(data) { 
+  const kwBox = document.getElementById("keywordBox"); 
+  kwBox.innerHTML = "";
+  data.keywords.forEach(kw => {
+    const div = document.createElement("div");
+    div.className = "keyword-tag";
+    div.innerHTML = `${kw.word} <span>${kw.def}</span>`;
+    kwBox.appendChild(div);
+  });
+
+  const sampleBox = document.getElementById("sampleConvBox");
+  sampleBox.innerHTML = `<p style="font-weight:bold; margin-bottom:15px; color:var(--primary-accent);">Chronological Sequence Reference:</p>` + 
+    data.dialogue.map(line => `<p style="margin: 6px 0;">${boldRoles(line)}</p>`).join("");
+}
+
+function boldRoles(text) {
+  if (text.startsWith("Hairdresser: ")) {
+    return `<span class="role-tag role-h">Hairdresser</span>` + text.substring("Hairdresser: ".length);
+  } else if (text.startsWith("Client: ")) {
+    return `<span class="role-tag role-c">Client</span>` + text.substring("Client: ".length);
+  }
+  return text;
+}
+
+function formatRoles(text) {
+  if (text.startsWith("Hairdresser: ")) {
+    return `<span class="role-tag role-h" style="font-size: 19px;">Hairdresser</span>` + text.substring("Hairdresser: ".length);
+  } else if (text.startsWith("Client: ")) {
+    return `<span class="role-tag role-c" style="font-size: 19px;">Client</span>` + text.substring("Client: ".length);
+  }
+  return text;
+}
+
+function updateFlashcard() { 
+  document.getElementById("cardElement").classList.remove("flipped"); 
+  if(currentKeywords && currentKeywords.length > 0) { 
+    const currentItem = currentKeywords[currentCardIndex]; 
+    document.getElementById("cardFrontText").textContent = currentItem.word;
+    document.getElementById("cardBackText").textContent = currentItem.def; 
+    document.getElementById("cardTracker").textContent = `${currentCardIndex + 1} / ${currentKeywords.length}`; 
+  } 
+} 
+
+function toggleCard() {
+  document.getElementById("cardElement").classList.toggle("flipped");
+}
+
+function prevCard(event) { 
+  event.stopPropagation();
+  if (currentCardIndex > 0) { 
+    currentCardIndex--; 
+    updateFlashcard(); 
+  } 
+} 
+
+function nextCard(event) { 
+  event.stopPropagation();
+  if (currentCardIndex < currentKeywords.length - 1) { 
+    currentCardIndex++; 
+    updateFlashcard(); 
+  } 
+} 
+
+function resetConversation() {
+  conversationIndices = [];
+  renderPool();
+  document.getElementById("conversationBox").innerHTML = `
+    <p style="color:var(--text-muted); font-style:italic; text-align:center; margin-top:150px; font-size:20px;">
+      Select statements from the Shuffled Sentences panel on the left to arrange them in their correct chronological order.
+    </p>`;
+}
+
+function renderPool() {
+  const pool = document.getElementById("phrasePool");
+  pool.innerHTML = "";
+  workingPool.forEach((item, index) => {
+    const btn = document.createElement("button");
+    btn.className = "phrase-btn";
+    btn.innerHTML = formatRoles(item.text);
+    btn.onclick = () => pickLine(index);
+    btn.id = "pool-btn-" + index;
+    pool.appendChild(btn);
+  });
+}
+
+function pickLine(poolIndex) {
+  const item = workingPool[poolIndex];
+  conversationIndices.push(item);
+  
+  const btn = document.getElementById("pool-btn-" + poolIndex);
+  btn.disabled = true;
+  btn.classList.add("used");
+
+  renderConversationLines();
+}
+
+function renderConversationLines() {
+  const box = document.getElementById("conversationBox");
+  if (conversationIndices.length === 0) {
+    resetConversation();
+    return;
+  }
+  
+  box.innerHTML = conversationIndices.map((item, idx) => `
+    <div class="line-item" style="position:relative;">
+      <span style="position:absolute; top:4px; right:8px; font-size:13px; font-weight:bold; color:var(--text-muted);">#${idx + 1}</span>
+      ${formatRoles(item.text)}
+    </div>
+  `).join("");
+}
+
+function checkConversation() {
+  const currentLines = topics[selectedButton.textContent].dialogue;
+  const box = document.getElementById("conversationBox");
+  
+  if(conversationIndices.length !== currentLines.length) {
+    box.innerHTML = `<p style="color:var(--incorrect-color); font-weight:bold; font-size:24px; margin-bottom:12px;">⚠️ Incomplete sequence! You must place all sentences.</p>` + box.innerHTML;
+    return;
+  }
+
+  let allCorrect = true;
+  let feedback = "";
+
+  for(let i=0; i < currentLines.length; i++) {
+    if(conversationIndices[i].originalIndex === i) {
+      feedback += `<p style="color: var(--correct-color); margin: 6px 0; font-size: 19px;">✔ ${formatRoles(conversationIndices[i].text)}</p>`;
+    } else {
+      allCorrect = false;
+      feedback += `<p style="color: var(--incorrect-color); margin: 6px 0; font-size: 19px;">✘ ${formatRoles(conversationIndices[i].text)}</p>`;
+    }
+  }
+
+  box.innerHTML = allCorrect
+    ? `<p style="color:var(--correct-color); font-weight:bold; font-size:24px; margin-bottom:12px;">🎉 Flawless! The conversation flows perfectly!</p>${feedback}`
+    : `<p style="color:var(--incorrect-color); font-weight:bold; font-size:24px; margin-bottom:12px;">Misalignments spotted. Hit Reset to try again!</p>${feedback}`;
+}
+
+function showCorrectOrder() {
+  const currentLines = topics[selectedButton.textContent].dialogue;
+  const box = document.getElementById("conversationBox");
+  box.innerHTML = `
+    <p style="color:var(--primary-accent); font-weight:bold; font-size:24px; margin-bottom:12px;">Answer Key Sequence:</p>
+    ${currentLines.map(s => `<div class="line-item" style="margin-bottom:8px;">• ${boldRoles(s)}</div>`).join("")}
+  `;
+}
+
+// Initialise Application
+buildMenu();
+loadTopic(Object.keys(topics)[0]);
+
+</script>
+</body>
+</html>
